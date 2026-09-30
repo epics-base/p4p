@@ -143,6 +143,9 @@ sh:
 ipython:
 	PYTHONPATH="${PYTHONPATH}:$(abspath $(TOP))/python$(PY_LD_VER)/$(T_A)" $(PYTHON) -c "import sys; sys.argv[0] = '$(PYTHON)'; from IPython.terminal.ipapp import launch_new_instance; launch_new_instance()"
 
+pyflakes:
+	PYTHONPATH="${PYTHONPATH}:$(abspath $(TOP))/python$(PY_LD_VER)/$(T_A)" $(PYTHON) -m pyflakes "$(abspath $(TOP))/python$(PY_LD_VER)/$(T_A)/p4p"
+
 endif
 
 .PHONY: nose sphinx sh
