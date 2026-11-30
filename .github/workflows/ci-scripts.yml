@@ -23,7 +23,7 @@ jobs:
         - os: ubuntu-latest
           cmp: gcc
           base: "7.0"
-          py: "3.8"
+          py: "3.13"
           cothread: cothread
 
         - os: ubuntu-latest
@@ -34,7 +34,7 @@ jobs:
         - os: windows-latest
           cmp: vs
           base: "7.0"
-          py: "3.8"
+          py: "3.13"
 
         - os: windows-latest
           cmp: vs
@@ -44,7 +44,7 @@ jobs:
         - os: macos-latest
           cmp: clang
           base: "7.0"
-          py: "3.8"
+          py: "3.13"
 
         - os: macos-latest
           cmp: clang
