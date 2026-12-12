@@ -99,9 +99,19 @@ class TestDummyProvider(RefTestCase):
 class TestServerConf(RefTestCase):
     def test_bad_iface(self):
         P = StaticProvider('x')
-        with self.assertRaisesRegex(RuntimeError, "invalid"):
-            S = Server(providers=[P], useenv=False, conf={
-                'EPICS_PVAS_INTF_ADDR_LIST':'invalid.host.name.',
-                'EPICS_PVAS_BROADCAST_PORT':'0',
-                'EPICS_PVAS_SERVER_PORT':'0',
-            })
+        conf = {
+            'EPICS_PVAS_INTF_ADDR_LIST':'invalid.host.name.',
+            'EPICS_PVAS_BROADCAST_PORT':'0',
+            'EPICS_PVAS_SERVER_PORT':'0',
+        }
+        # Older PVXS rejects an address list in which no entry resolves.
+        # Newer PVXS ignores the unresolvable entry with a warning.
+        try:
+            S = Server(providers=[P], useenv=False, conf=conf)
+        except RuntimeError as e:
+            self.assertRegex(str(e), "invalid")
+        else:
+            try:
+                self.assertNotIn('invalid', S.conf()['EPICS_PVAS_INTF_ADDR_LIST'])
+            finally:
+                S.stop()
