@@ -41,14 +41,13 @@ class PVList(object):
         ngroups = 1 # one indexed
         self._allow_groups = []
 
-        lines = (pvl or '.* ALLOW').splitlines()
+        # number lines before reversing so that errors report file line numbers
+        lines = list(enumerate((pvl or '.* ALLOW').splitlines(), 1))
         # ALLOW entries are given in order of increasing precedence.
         # The last match in the file is used.
         lines.reverse()
 
-        lineno = 0
-        for line in lines:
-            lineno += 1
+        for lineno, line in lines:
             try:
                 line = line.strip()
                 if len(line)==0 or line[:1]=='#':
@@ -71,8 +70,8 @@ class PVList(object):
                 # test compile
                 C = re.compile(pattern)
 
-                if pattern in allow:
-                    continue # ignore duplicate pattern
+                if cmd!='DENY' and pattern in allow:
+                    continue # ignore duplicate ALLOW/ALIAS pattern (last one wins)
 
                 if cmd=='DENY':
                     if len(parts) and parts[0].upper()=='FROM':
