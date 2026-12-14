@@ -7,6 +7,7 @@ import weakref
 import gc
 import threading
 
+from .. import pvxsVersion
 from ..server import Server, installProvider, removeProvider, DynamicProvider, StaticProvider
 from ..client.thread import Context
 from .utils import RefTestCase
@@ -96,6 +97,7 @@ class TestDummyProvider(RefTestCase):
         finally:
             removeProvider("foo")
 
+@unittest.skipIf(pvxsVersion() >= 0x1050400, "Empty address list no longer an error")
 class TestServerConf(RefTestCase):
     def test_bad_iface(self):
         P = StaticProvider('x')
