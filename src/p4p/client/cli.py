@@ -103,7 +103,7 @@ def op_rpc(ctxt, args):
     if isinstance(ret, Exception):
         print('Error:', ret)
         sys.exit(1)
-    else:
+    elif ret is not None:
         print(ret.tolist())
 
 
