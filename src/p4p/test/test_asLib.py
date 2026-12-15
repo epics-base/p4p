@@ -52,6 +52,26 @@ a:([^:]*):b:([^:]*) ALIAS A:\2:B:\1
         self.assertEqual(pvl.compute(b'Xsomething', '127.0.0.1'), ('Ysomething', 'CANWRITE', 0))
         self.assertEqual(pvl.compute(b'a:one:b:two', '127.0.0.1'), ('A:two:B:one', 'DEFAULT', 0))
 
+    def test_deny_dup_pattern(self):
+        # DENY must take precedence over ALLOW/ALIAS with an identical pattern,
+        # regardless of the order of lines.
+        for pvlist in ["FOO DENY\nFOO ALLOW",
+                       "FOO ALLOW\nFOO DENY",
+                       "FOO DENY\nFOO ALIAS BAR",
+                       "FOO ALIAS BAR\nFOO DENY"]:
+            pvl = PVList(pvlist)
+            self.assertEqual(pvl.compute(b'FOO', '127.0.0.1'), (None, None, None), pvlist)
+
+        for pvlist in ["FOO DENY FROM 1.2.3.4\nFOO ALLOW",
+                       "FOO ALLOW\nFOO DENY FROM 1.2.3.4"]:
+            pvl = PVList(pvlist)
+            self.assertEqual(pvl.compute(b'FOO', '1.2.3.4'), (None, None, None), pvlist)
+            self.assertEqual(pvl.compute(b'FOO', '127.0.0.1'), ('FOO', 'DEFAULT', 0), pvlist)
+
+    def test_error_lineno(self):
+        with self.assertRaisesRegex(RuntimeError, 'line 3:'):
+            PVList("# c1\nFOO ALLOW\nBAR BOGUS\n# c2\n# c3\n# c4")
+
 class LocalSubscription(object):
     def __init__(self, cb, code='d'):
         self.cb = cb
