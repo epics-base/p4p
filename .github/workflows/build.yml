@@ -27,7 +27,7 @@ jobs:
 
         - ml: manylinux2014_x86_64
           py: cp39-cp39
-          numpy: numpy==1.21.6 # Highest supported on this piparch
+          numpy: numpy==2.0.1 # match macOS cp39; emits numpy<3 in wheel metadata
 
         - ml: manylinux2014_x86_64
           py: cp310-cp310
