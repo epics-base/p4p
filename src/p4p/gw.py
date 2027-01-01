@@ -663,6 +663,11 @@ class App(object):
                 if 'statusprefix' in jsrv:
                     self.stats.bindto(statusp, jsrv['statusprefix'])
 
+                    if not jsrv['clients']:
+                        # A server with no clients only serves its status PVs, so there is
+                        # no gateway handler yet.  The asTest/asDebug RPCs still need one.
+                        handler = GWHandler(access, pvlist, readOnly=jconf.get('readOnly', False))
+
                     handler.asTestPV = SharedPV(nt=NTScalar('s'), initial="Only RPC supported.")
                     handler.asTestPV.rpc(handler.asTest) # TODO this is a deceptive way to assign
                     statusp.add(jsrv['statusprefix']+'asTest', handler.asTestPV)
@@ -672,8 +677,9 @@ class App(object):
                     statusp.add(jsrv['statusprefix']+'asDebug', handler.asDebugPV)
 
                     # prevent client from searching for our status PVs
-                    for spv in statusp.keys():
-                        handler.provider.forceBan(usname=spv.encode('utf-8'))
+                    if handler.provider is not None:
+                        for spv in statusp.keys():
+                            handler.provider.forceBan(usname=spv.encode('utf-8'))
 
                 try:
                     server = Server(providers=providers,
